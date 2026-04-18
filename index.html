@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Evaluación por Competencias — ASC 2026</title>
+<style>
+:root {
+  --morado: #4A148C;
+  --morado-med: #7B1FA2;
+  --morado-light: #CE93D8;
+  --morado-soft: #F3E5F5;
+  --morado-bg: #EDE7F6;
+  --dorado: #F9A825;
+  --dorado-dark: #F57F17;
+  --dorado-soft: #FFF8E1;
+  --green: #2E7D32;
+  --green-soft: #E8F5E9;
+  --red: #C62828;
+  --red-soft: #FFEBEE;
+  --gray: #616161;
+  --gray-light: #FAFAFA;
+  --gray-border: #E0E0E0;
+  --white: #FFFFFF;
+  --black: #212121;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: var(--gray-light); color: var(--black); }
+
+/* Header */
+.header { background: linear-gradient(135deg, var(--morado) 0%, var(--morado-med) 100%); color: white; padding: 20px 24px; position:sticky; top:0; z-index:100; box-shadow: 0 2px 12px rgba(74,20,140,0.3); }
+.header h1 { font-size: 18px; font-weight: 700; }
+.header-sub { font-size: 13px; color: var(--dorado); margin-top: 2px; }
+.header-eval { font-size: 12px; color: var(--morado-light); margin-top: 4px; }
+
+/* Progress bar */
+.progress-container { background: rgba(255,255,255,0.15); border-radius: 10px; height: 8px; margin-top: 12px; overflow:hidden; }
+.progress-bar { height: 100%; background: linear-gradient(90deg, var(--dorado) 0%, #FFCA28 100%); border-radius: 10px; transition: width 0.5s ease; }
+.progress-text { font-size: 11px; color: var(--morado-light); margin-top: 4px; text-align:right; }
+
+/* Nav */
+.nav { display:flex; gap:8px; padding: 12px 24px; background: white; border-bottom: 1px solid var(--gray-border); overflow-x:auto; }
+.nav-btn { padding: 8px 16px; border-radius: 20px; border: 2px solid var(--gray-border); background: white; cursor:pointer; font-size: 13px; font-weight: 600; white-space:nowrap; transition: all 0.3s; }
+.nav-btn:hover { border-color: var(--morado-light); }
+.nav-btn.active { background: var(--morado); color: white; border-color: var(--morado); }
+.nav-btn.done { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+.nav-btn.done::before { content: "✓ "; }
+
+/* Container */
+.container { max-width: 860px; margin: 0 auto; padding: 20px 16px; }
+
+/* Screens */
+.screen { display:none; animation: fadeIn 0.4s ease; }
+.screen.active { display:block; }
+@keyframes fadeIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+
+/* Welcome */
+.welcome-card { background: white; border-radius: 16px; padding: 40px 32px; text-align:center; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+.welcome-card h2 { color: var(--morado); font-size: 24px; margin-bottom: 8px; }
+.welcome-card .subtitle { color: var(--gray); font-size: 14px; margin-bottom: 32px; }
+.welcome-card .emoji-big { font-size: 48px; margin-bottom: 16px; }
+
+.steps-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin: 24px 0; text-align:left; }
+.step-card { background: var(--morado-soft); border-radius: 12px; padding: 16px; }
+.step-num { display:inline-flex; width:28px; height:28px; align-items:center; justify-content:center; background: var(--morado); color:white; border-radius:50%; font-size:13px; font-weight:700; margin-bottom:8px; }
+.step-card h4 { color: var(--morado); font-size: 14px; margin-bottom:4px; }
+.step-card p { color: var(--gray); font-size: 12px; line-height:1.4; }
+
+.scale-preview { display:flex; gap:12px; justify-content:center; margin: 24px 0; flex-wrap:wrap; }
+.scale-item { padding: 12px 20px; border-radius: 12px; text-align:center; min-width: 120px; }
+.scale-item .num { font-size: 28px; font-weight: 800; }
+.scale-item .label { font-size: 11px; font-weight: 600; margin-top:2px; }
+
+.btn-primary { display:inline-flex; align-items:center; gap:8px; padding: 14px 32px; background: linear-gradient(135deg, var(--morado) 0%, var(--morado-med) 100%); color:white; border:none; border-radius:12px; font-size:16px; font-weight:600; cursor:pointer; transition: all 0.3s; box-shadow: 0 4px 12px rgba(74,20,140,0.3); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(74,20,140,0.4); }
+
+.btn-secondary { display:inline-flex; align-items:center; gap:8px; padding: 12px 24px; background: white; color: var(--morado); border:2px solid var(--morado); border-radius:12px; font-size:14px; font-weight:600; cursor:pointer; transition: all 0.3s; }
+.btn-secondary:hover { background: var(--morado-soft); }
+
+/* Candidate card */
+.cand-header { background: linear-gradient(135deg, var(--morado) 0%, var(--morado-med) 100%); color:white; border-radius: 16px 16px 0 0; padding: 24px; margin-bottom:0; }
+.cand-header h2 { font-size: 22px; }
+.cand-header .cargo { color: var(--dorado); font-size: 14px; margin-top:4px; }
+.cand-progress { font-size: 12px; color: var(--morado-light); margin-top:8px; }
+
+/* Competency block */
+.comp-block { background: white; border-radius: 16px; margin-bottom: 20px; overflow:hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); }
+.comp-header { background: var(--morado-bg); padding: 16px 20px; border-left: 4px solid var(--morado); }
+.comp-header h3 { color: var(--morado); font-size: 15px; }
+.comp-header .comp-meta { display:flex; gap:16px; margin-top:6px; flex-wrap:wrap; }
+.comp-header .comp-meta span { font-size: 12px; color: var(--gray); }
+.comp-header .grado { background: var(--morado); color:white; padding:2px 10px; border-radius:10px; font-size:11px; font-weight:600; }
+
+.comp-question { padding: 16px 20px; background: var(--morado-soft); border-left: 4px solid var(--morado-light); }
+.comp-question .label { font-size: 11px; font-weight:700; color: var(--morado); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+.comp-question p { font-size: 13px; color: var(--black); line-height:1.5; }
+
+.comp-response { padding: 16px 20px; background: var(--gray-light); border-left: 4px solid var(--gray-border); max-height: 300px; overflow-y:auto; }
+.comp-response .label { font-size: 11px; font-weight:700; color: var(--gray); text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+.comp-response p { font-size: 13px; color: var(--black); line-height:1.6; white-space: pre-wrap; }
+.comp-response.expanded { max-height: none; }
+.expand-btn { display:block; text-align:center; padding:8px; background: linear-gradient(180deg, transparent, var(--gray-light) 40%); margin-top:-40px; position:relative; cursor:pointer; color: var(--morado); font-size:12px; font-weight:600; border:none; width:100%; }
+
+/* Criteria */
+.criteria-list { padding: 12px 20px; }
+.criteria-item { display:flex; align-items:stretch; gap:12px; padding: 10px 0; border-bottom: 1px solid var(--gray-border); }
+.criteria-item:last-child { border-bottom:none; }
+.criteria-info { flex:1; min-width:0; }
+.criteria-name { font-size: 13px; font-weight:600; color: var(--black); }
+.criteria-type { display:inline-block; font-size:10px; font-weight:700; padding:1px 6px; border-radius:4px; margin-right:6px; }
+.criteria-type.star { background: var(--morado-bg); color: var(--morado); }
+.criteria-type.pert { background: var(--dorado-soft); color: var(--dorado-dark); }
+.criteria-help { font-size: 11px; color: var(--gray); line-height:1.4; margin-top:3px; font-style:italic; }
+
+.score-btns { display:flex; gap:6px; align-items:center; flex-shrink:0; }
+.score-btn { width:44px; height:44px; border-radius:12px; border:2px solid var(--gray-border); background:white; font-size:18px; font-weight:700; cursor:pointer; transition: all 0.2s; display:flex; align-items:center; justify-content:center; }
+.score-btn:hover { transform:scale(1.1); }
+.score-btn[data-val="0"].selected { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+.score-btn[data-val="1"].selected { background: var(--dorado-soft); border-color: var(--dorado-dark); color: var(--dorado-dark); }
+.score-btn[data-val="2"].selected { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+
+/* Comp total */
+.comp-total { display:flex; justify-content:space-between; align-items:center; padding: 14px 20px; background: var(--morado); color:white; }
+.comp-total .total-label { font-size:13px; }
+.comp-total .total-value { font-size:24px; font-weight:800; }
+.comp-total .total-max { font-size:13px; color: var(--morado-light); }
+
+/* Summary */
+.summary-card { background: white; border-radius: 16px; overflow:hidden; box-shadow: 0 2px 12px rgba(0,0,0,0.06); margin-top:20px; }
+.summary-header { background: linear-gradient(135deg, var(--morado), var(--morado-med)); color:white; padding:20px 24px; }
+.summary-header h3 { font-size:18px; }
+.summary-row { display:flex; justify-content:space-between; align-items:center; padding: 12px 24px; border-bottom:1px solid var(--gray-border); }
+.summary-row:nth-child(even) { background: var(--gray-light); }
+.summary-row .comp-name { font-size:13px; font-weight:600; flex:1; }
+.summary-row .comp-score { font-size:18px; font-weight:700; color: var(--morado); width:50px; text-align:center; }
+.summary-row .comp-grado { font-size:11px; color:var(--gray); width:80px; text-align:center; }
+
+.summary-totals { padding: 16px 24px; background: var(--morado); color:white; }
+.summary-total-row { display:flex; justify-content:space-between; align-items:center; padding: 6px 0; }
+.summary-total-row .label { font-size:14px; }
+.summary-total-row .value { font-size:22px; font-weight:800; }
+.summary-total-row.adjusted .value { color: var(--dorado); }
+
+/* Navigation buttons */
+.nav-buttons { display:flex; justify-content:space-between; margin-top:24px; gap:12px; flex-wrap:wrap; }
+
+/* Final */
+.final-card { background: white; border-radius:16px; padding:40px 32px; text-align:center; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+.final-card h2 { color: var(--green); font-size:24px; }
+.final-card .check-big { font-size:64px; margin-bottom:16px; }
+
+.btn-send { display:inline-flex; align-items:center; gap:8px; padding:16px 40px; background: linear-gradient(135deg, var(--green) 0%, #43A047 100%); color:white; border:none; border-radius:12px; font-size:18px; font-weight:700; cursor:pointer; transition: all 0.3s; box-shadow: 0 4px 16px rgba(46,125,50,0.3); margin-top:20px; }
+.btn-send:hover { transform:translateY(-2px); box-shadow: 0 6px 24px rgba(46,125,50,0.4); }
+.btn-send:disabled { opacity:0.5; cursor:not-allowed; transform:none; }
+
+.status-msg { margin-top:16px; padding:12px 20px; border-radius:8px; font-size:14px; display:none; }
+.status-msg.success { display:block; background: var(--green-soft); color: var(--green); }
+.status-msg.error { display:block; background: var(--red-soft); color: var(--red); }
+
+/* Responsive */
+@media (max-width: 600px) {
+  .header h1 { font-size: 15px; }
+  .container { padding: 12px 8px; }
+  .criteria-item { flex-direction:column; }
+  .score-btns { justify-content:flex-start; }
+  .steps-grid { grid-template-columns:1fr; }
+}
+
+/* Spinner */
+.spinner { display:inline-block; width:20px; height:20px; border:3px solid rgba(255,255,255,0.3); border-radius:50%; border-top-color:white; animation:spin 0.8s ease infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+
+/* Tooltip */
+.incomplete-warning { background: var(--dorado-soft); border: 1px solid var(--dorado); border-radius:8px; padding:12px 16px; margin-bottom:16px; font-size:13px; color: var(--dorado-dark); display:none; }
+.incomplete-warning.show { display:block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Asociación Scouts de Colombia</h1>
+  <div class="header-sub">Proceso de Selección — Comisionados Regionales 2026</div>
+  <div class="header-eval" id="evalName"></div>
+  <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+  <div class="progress-text" id="progressText"></div>
+</div>
+
+<div class="nav" id="navBar"></div>
+
+<div class="container" id="mainContent"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════
+// DATOS
+// ══════════════════════════════════════════════════════════
+const COMPETENCIAS = [
+  "Adaptabilidad al cambio","Aprendizaje y desarrollo personal","Compromiso",
+  "Conciencia organizacional","Planeamiento Estratégico",
+  "Relaciones Interpersonales","Trabajo en equipo"
+];
+
+const CRITERIOS = [
+  {nombre:"Situación específica (S)", tipo:"STAR", ayuda:"¿Describe UNA situación real, concreta y con contexto claro? (no genérica ni hipotética)"},
+  {nombre:"Tarea identificada (T)", tipo:"STAR", ayuda:"¿Identifica cuál era SU responsabilidad o rol específico en esa situación?"},
+  {nombre:"Acciones concretas propias (A)", tipo:"STAR", ayuda:"¿Detalla acciones que realizó PERSONALMENTE? (no lo que hizo el equipo)"},
+  {nombre:"Resultados observables (R)", tipo:"STAR", ayuda:"¿Menciona resultados concretos, medibles o verificables?"},
+  {nombre:"Relevancia para la competencia", tipo:"PERT", ayuda:"¿La experiencia relatada se relaciona directamente con la competencia evaluada?"},
+  {nombre:"Nivel de dominio demostrado", tipo:"PERT", ayuda:"¿La complejidad corresponde al nivel esperado para un Comisionado Regional?"},
+  {nombre:"Profundidad y reflexión", tipo:"PERT", ayuda:"¿Muestra reflexión, autocrítica o aprendizaje? (va más allá de solo describir hechos)"},
+];
+
+const CARGOS = {
+  "2.2.25":{nombre:"Com. Reg. Desarrollo Institucional", grados:[4,3,4,4,3,3,3]},
+  "2.2.26":{nombre:"Com. Reg. Relaciones Inst. y Comunicaciones", grados:[4,3,4,4,3,4,4]},
+  "2.2.28":{nombre:"Com. Reg. Crecimiento", grados:[4,3,4,4,3,3,3]},
+  "2.2.29":{nombre:"Com. Reg. Gestión del Riesgo", grados:[4,3,4,4,3,3,3]},
+};
+
+const PREGUNTAS = [
+  "Háblenos de una decisión relevante que tomó y que, con el tiempo, dejó de producir los resultados esperados. ¿Cuál fue su tarea allí? ¿Qué actividades desarrolló? ¿Qué resultados valiosos obtuvo?",
+  "Cuéntenos una situación profesional en la que se dio cuenta de que su experiencia previa ya no era suficiente. ¿Cuál fue su tarea allí? ¿Qué actividades desarrolló? ¿Qué resultados valiosos obtuvo?",
+  "Cuéntenos sobre una situación en la que, a pesar de la presión por cambiar o desistir, usted consideró que lo correcto era cumplir exactamente con lo acordado. ¿Cuál fue su tarea allí? ¿Qué actividades desarrolló? ¿Qué resultados valiosos obtuvo?",
+  "Describa una situación en la que una decisión aparentemente correcta se volvió compleja al considerar a todas las personas e instancias involucradas. ¿Cuál fue su tarea allí? ¿Qué actividades desarrolló? ¿Qué resultados valiosos obtuvo?",
+  "Háblame de un momento en el que identificaste una necesidad o prioridad para dar cumplimiento al plan estratégico, pudiste comunicarlo adecuadamente y lograste que las otras personas tuvieran sentido de compromiso con respecto a los indicadores. ¿Cuál fue su tarea allí? ¿Qué actividades desarrolló? ¿Qué resultados valiosos obtuvo?",
+  "Háblenos de una situación en la que tuvo que trabajar con personas valiosas, pero con posiciones muy distintas a la suya. ¿Cuál fue la situación? ¿Cómo logró el resultado? ¿Qué resultados valiosos obtuvo?",
+  "Relátenos una experiencia en la que los resultados de un equipo no reflejaban el talento de sus integrantes. ¿Cuál fue su tarea allí? ¿Qué actividades desarrolló? ¿Qué resultados valiosos obtuvo?",
+];
+
+const QUE_BUSCAMOS = [
+  "Cómo anticipa riesgos, adapta procedimientos, crea nuevos métodos y fomenta la innovación.",
+  "Si autoevalúa su aprendizaje, reconoce que debe ser continuo y lo comparte adecuadamente.",
+  "Si realiza acciones para mejorar y mantener el compromiso propio y de otros con la organización.",
+  "Si comprende, evalúa e implementa estrategias que fortalezcan la institucionalidad del Movimiento.",
+  "Si hay compromiso activo en el seguimiento de planes estratégicos y operativos.",
+  "Si usa la empatía y la flexibilidad para construir y fortalecer vínculos de trabajo cooperativo.",
+  "Si propone mejoras para los resultados del equipo y facilita la integración y comunicación.",
+];
+
+const CANDIDATOS = [
+  {nombre:"Julian Obonoga", cargo:"2.2.25"},
+  {nombre:"Antonio Plaza", cargo:"2.2.29"},
+  {nombre:"Julian Bueno", cargo:"2.2.29"},
+  {nombre:"Ricardo Gil", cargo:"2.2.26"},
+  {nombre:"Camilo Bertel", cargo:"2.2.29"},
+  {nombre:"Natalia Diaz", cargo:"2.2.28"},
+];
+
+const RESPUESTAS = [
+[
+"Una decisión relevante que tomé en mi ejercicio profesional como asesor en proyectos de investigación fue impulsar la ejecución de un proyecto bajo un modelo de planificación acelerada, con el objetivo de cumplir tiempos exigentes definidos por el cliente y asegurar la viabilidad de financiación. En ese momento, el contexto exigía rapidez y resultados visibles, por lo que estructuré el proyecto priorizando cronograma y entregables a corto plazo. Sin embargo, con el tiempo evidencié que este enfoque dejó de producir los resultados esperados, ya que no se consolidaron adecuadamente algunos componentes estructurales del proyecto, especialmente en la gestión del equipo y la sostenibilidad de los procesos implementados. (todo en el marco Lean Six Sigma)\n\nActividades que desarrollé:\n1. Reestructuración del plan de trabajo, incorporando fases de consolidación y no solo de ejecución\n2. Fortalecimiento del equipo mediante asignación clara de roles y responsabilidades, alineado con competencias.\n3. Ajuste del enfoque metodológico, pasando de un modelo reactivo a uno más preventivo y sostenible.\n4. Implementación de mecanismos de seguimiento y control, incluyendo indicadores de desempeño y espacios de evaluación periódica.\n\nResultados valiosos que obtuve:\nComo resultado, se logró estabilizar el proyecto, mejorar la eficiencia del equipo y garantizar la continuidad de los procesos más allá de la fase inicial.\n\nPero el valor más importante fue el aprendizaje: entender que el cumplimiento de plazos no puede comprometer la sostenibilidad de los procesos, y que cualquier iniciativa debe equilibrar ejecución con fortalecimiento estructural.",
+"Una situación en la que evidencié que mi experiencia previa no era suficiente se presentó durante la estructuración de un proyecto de investigación orientado a innovación en procesos productivos para una empresa del sector manufacturero, en articulación con una universidad.\n\nInicialmente abordé el proyecto desde mi experiencia en mejora de procesos y gestión Lean Six Sigma; sin embargo, en el desarrollo identifiqué que el componente de investigación aplicada exigía un nivel más profundo en formulación metodológica, validación científica y estructuración bajo criterios de convocatorias de financiación, lo cual excedía mi experiencia habitual en proyectos más operativos.\n\n¿cual fue su tarea allí?\nMi responsabilidad era liderar la estructuración del proyecto, asegurando su viabilidad técnica, metodológica y su alineación con los requisitos de la entidad financiadora.\n\n ¿Qué actividades desarrolló? \n1. Profundización en metodologías de investigación aplicada, especialmente en formulación de proyectos bajo estándares académicos y de financiación.\n2. Articulación con investigadores y expertos académicos para fortalecer el componente metodológico.\n3. Ajuste del enfoque del proyecto, integrando herramientas Lean Six Sigma con marcos de investigación científica.\n4. Implementación de espacios de validación técnica con los diferentes actores, asegurando coherencia y calidad en la formulación.\n\nResultados valiosos: \nComo resultado, se logró estructurar un proyecto sólido, con rigor metodológico y alineado con los criterios de la convocatoria, aumentando su viabilidad de aprobación.\n\nEl principal aprendizaje fue reconocer que en contextos de mayor complejidad técnica, la experiencia operativa debe complementarse con conocimiento especializado y trabajo interdisciplinario.",
+"Enn un proyecto en el que estaba acompañando a una empresa en la estructuración de un proceso de mejora. Durante el desarrollo, surgieron presiones por parte de algunos actores para cambiar el alcance del proyecto y enfocarlo en resultados más rápidos, incluso dejando de lado algunos compromisos que ya se habían definido con el cliente.\n\nAunque la intención era “mostrar avances rápidos”, yo consideré que lo correcto era cumplir con lo que se había acordado inicialmente, ya que esos cambios podían afectar la calidad del proceso y generar expectativas que no eran sostenibles en el tiempo.\n\n¿Cuál fue su tarea allí?\nMi responsabilidad era acompañar y garantizar que el proyecto se desarrollara de manera coherente con lo acordado, cuidando tanto los resultados como la confianza del cliente.\n\n¿Qué actividades desarrolló?\n1. Conversé directamente con los actores involucrados para entender sus preocupaciones y la presión que existía.\n2. Expliqué de manera clara los riesgos de cambiar el enfoque a mitad del proceso.\n4. Propuse mantener el plan inicial, pero mostrando avances parciales que dieran tranquilidad sin comprometer el resultado final.\n5. Hice seguimiento cercano para asegurar que se cumpliera lo acordado y que el equipo se mantuviera alineado.\n\n¿Qué resultados valiosos obtuvo? \nPara mí, el aprendizaje más importante fue entender que, incluso bajo presión, mantener la coherencia y la palabra dada es clave para lograr resultados realmente sostenibles.",
+"En mi ejercicio como jefe de grupo en la que tomamos la decisión de renovar la bandera y algunos elementos simbólicos de una de las ramas, como el logo, que llevaban muchos años siendo parte de la identidad del grupo.\n\nEn principio, parecía una decisión correcta, porque buscábamos actualizar la imagen, fortalecer el sentido de pertenencia de los jóvenes actuales y darle un nuevo impulso a la rama.\n\nSin embargo, la situación se volvió más compleja cuando entendimos que estos elementos no eran solo visuales, sino que tenían un valor emocional muy fuerte para antiguos dirigentes, jóvenes y parte de la historia del grupo. Lo que parecía un cambio sencillo terminó tocando aspectos de identidad y tradición.\n\n¿Cuál fue su tarea allí? \nMi responsabilidad era liderar ese proceso de renovación, asegurando que se lograra el objetivo de actualizar la identidad de la rama, pero respetando la historia y cuidando a las personas involucradas.\n\nActividades que desarrollé:\n1.Abrí espacios de conversación con dirigentes actuales y antiguos para entender el significado que tenían esos símbolos.\n2.Involucré a los jóvenes en el proceso, para que no fuera una decisión impuesta, sino construida con ellos.\n3.Propuse que la renovación no fuera un reemplazo total, sino una evolución que mantuviera elementos representativos de la historia.\n4.Acompañé el proceso de socialización del cambio, explicando el porqué y recogiendo inquietudes.\n\nResultados valiosos:\nComo resultado, se logró una renovación que fue mejor recibida, ya que respetaba la esencia del grupo y al mismo tiempo incorporaba elementos nuevos.\n\nAdemás, el proceso fortaleció el sentido de pertenencia, porque tanto jóvenes como dirigentes sintieron que hicieron parte de la decisión.\n\nEl aprendizaje más importante fue entender que los cambios en una organización no solo deben ser correctos en lo funcional, sino también sensibles frente a la historia y a las personas que la construyen.",
+"En una ocasión como jefe de grupo en el que identifiqué que varios de los dirigentes no estaban participando en los espacios regionales de capacitación, a pesar de que estos eran clave para el fortalecimiento del equipo y estaban alineados con las prioridades del plan estratégico, especialmente en lo relacionado con la formación de adultos.\n\nMás allá de la asistencia, lo que me preocupó fue entender que había poco interés o apropiación frente a estos espacios, y eso a largo plazo afectaba la calidad del programa y la sostenibilidad del grupo.\n\nMi tarea:\nMi responsabilidad fue ayudar a que el equipo comprendiera la importancia de estos espacios, no como una obligación, sino como una oportunidad de crecimiento, y lograr que se comprometieran con su participación.\n\nActividades que desarrollé\n1. Conversamos individualmente con algunos dirigentes para entender las razones de su poca participación (tiempo, percepción de utilidad, entre otros).\n2. Socialicé con el equipo cómo estos espacios estaban directamente relacionados con el fortalecimiento del grupo y con los objetivos institucionales.\n3. Buscamos conectar la capacitación con necesidades reales del grupo, para que no se viera como algo externo.\n4. Hicimos seguimiento cercano, reconociendo a quienes participaban y motivando a los demás desde el ejemplo y el acompañamiento.\n5. Creamos espacios de formación al interior del grupo para lograr mitigar excusas.\n\nResultados:\n\nComo resultado, se logró un mayor nivel de participación en los espacios de formación y, más importante aún, un cambio en la percepción del equipo frente a estos procesos.\n\nLos dirigentes empezaron a ver la capacitación como una herramienta útil para su rol, lo que tuvo un impacto positivo en la forma en que se desarrollaban las actividades y en la estabilidad del grupo.",
+"Este es ya mas un tema constante por diferencias generacionales o de visión, trabajar con un equipo de dirigentes muy comprometidos, pero con visiones bastante distintas sobre cómo debía funcionar el grupo.\n\nAlgunos tienen una postura más tradicional, muy enfocada en mantener las formas en las que siempre se habían hecho las cosas, mientras que otros buscaban hacer cambios más dinámicos en la forma de trabajar con los jóvenes.\n\nAmbas posturas son valiosas, pero en varios momentos generaban tensiones y dificultaban la toma de decisiones.\n\n¿Cómo logró el resultado?\nMi enfoque fue no centrar la discusión en quién tenía la razón, sino en qué era lo mejor para los jóvenes y para el grupo.\n\nPara eso:\n\n1. Generamos espacios de conversación donde cada uno pudiera expresar su punto de vista con respeto.\n2. Ayudé a identificar los puntos en común, especialmente el propósito educativo del grupo.\n3. Buscamos integrar ambas visiones, rescatando lo valioso de la experiencia y combinándolo con nuevas ideas.\n4. Promovímos acuerdos claros, para que las decisiones no quedaran en discusiones abiertas sino en acciones concretas.\n\nResultado:\nComo resultado, el equipo logró trabajar de manera más articulada, entendiendo que las diferencias no eran un problema, sino una oportunidad para construir mejores soluciones.",
+"Como jefe de grupo, con una rama puntual, a pesar de tener un equipo de dirigentes muy comprometido y con buenas capacidades, los resultados del grupo no reflejaban ese talento.\n\nHabía buena intención y esfuerzo, pero se notaban dificultades en la coordinación, en la claridad de roles y en la continuidad de los procesos, lo que terminaba afectando la calidad de las actividades y la estabilidad de las unidades.\n\n\nMi tarea:\nMi responsabilidad fue ayudar a que el equipo pudiera organizarse mejor y potenciar sus capacidades, de manera que ese talento se viera reflejado en resultados concretos para el grupo. (organice roles dependiendo de sus potenciales y experiencia).\n\nActividades:\n1. Generamos espacios de conversación para identificar qué estaba pasando y cómo se sentía cada uno en su rol.\n2. Trabajamos con el equipo en clarificar funciones y responsabilidades, para evitar duplicidades o vacíos.\n3. Organizamos mejor la planificación, buscando mayor coordinación entre las unidades.\nHicimos seguimiento más constante, revisando avances y ajustando lo necesario.\n\nResultados:\nComo resultado, el equipo empezó a trabajar de manera más ordenada y coordinada, lo que permitió que el talento de cada dirigente se viera reflejado en mejores actividades y mayor estabilidad en el grupo.\n\nTambién mejoró el ambiente del equipo, porque al tener mayor claridad, se redujo la frustración y aumentó la confianza entre nosotros."
+],
+[
+"Fue en mi etapa practica como paramedico donde fui testigo de un  acto de corrupción el cual reporte y seguí como veedor de estas cosas al principio se hicieron cosa y se tomaron acciones correctivas pero luego no hizo eco y se fue normalizando esa practica",
+"En mi vida profesional mi labor es constante y cambia en la medida de las necesidades del proceso y mi formación previa junto a mi experiencia en análisis de riesgos operativos se fue quedando corta e hizo que me abriera a nuevas cosas y acciones que sumadas a mi experiencia se complementaban excelentemente pero por separado no eran eficientes.",
+"En mi proceso laboral he sido administrador de presupuestos grandes y de tener en mi mano decisiones financieras de adjudicación de Procesos de compra y una ocasión intentaron influir en mi decisión para favorecer a un tercero pero mi decisión fue ética y reporte en situación ante mi jefe y fui respaldado en mi actuar y se evito una mal utilización de recursos de forma ineficiente",
+"Un vez tuve que ser neutral en un proceso disciplinario a pesar de las presiones del sindicato de la empresa dejando a un lado la amistad y cordialidad que tenia con ellos el resultado fue una decisión neutral y que ellos comprendieron que debía ser así y no parcializar las cosas",
+"Siempre he sido muy responsable con mis cosas y para lograr un objetivo adecuado y que incluya la participación y apoyo de todos es el generar esa sinergia dando a entender que si me pides algo y te respondo con la celeridad y responsabilidad que se requiere por ética y empatia deben de corresponder en la misma medida porque en últimas se trata de un objetivo común que nos beneficia a todos no a unos cuantos.",
+"En cuanto  a este planteamiento tuve que liderar un equipo interdisciplinario en una emergencia con personas con las cuales nunca había trabajado antes pero al ponerme a su mismo nivel como líder y no como jefe esa sinergia se dio y el resultado fue un trabajo en equipo extraordinario  que los comentarios fueron que si de verdad solo era la primera vez que lo hacíamos.",
+"En una ocasión lidere un equipo de trabajo con capacidades mixtas y excelente experiencia y conocimientos pero lamentablemente algunas limitantes del nivel jerárquico no permitieron explotar ese potencial limitando sus capacidades y potencial lo cual se vio reflejado en un objetivo totalmente diferente al que se podría haber obtenido de haber dado ese voto de confianza en el equipo de trabajo."
+],
+[
+"En mi trabajo, entré como reemplazo de una persona por incapacidad temporal, durante ese tiempo exploré los protocolos de atención (soy enfermero) y encontré algunos procesos que saltaban los protocolos institucionales, encontrados estos pasos, hice saber a ,i superior inmediato esas circunatancias, adopté mi protocolo al protocolo de la clínica.\nAl terminar el periodo de incapacidad de la persona que estaba reemplazando, decidieron que yo seguiera en el cargo, reasignando a la otra persona a otra instancia.\nMis tareas eran recepción de ptes, monitoreo de signos vitales, administración de medicamentos según orden médica, realización de curaciones y demas actividades propias de enfermería, según el cargo.\nEn la clínica los protolos no son de cambio inmediato, se modificaron los horarios de ciertas tareas específicas, como el baño de pte, que se realizaba en el turno de la mañana y se logró implementar para el horario de la madrugada, ese fue mi aporte.",
+"Cuando fue movido de Hospitalización a Urgencias, los tiempos de las actividades eran segun conveniencia y a necesidad, tuve que adaptarme a trabajar a un ritmo diferente, ya que cada paciente era una necesidad espec´fica, con tareas específicas y necesidades particulares. Las actividades eran las concernientes a cuidado ded paciente y posterior tratamiento, lo cual llevó a que fuera más diligente con el manejo del tiempo, y poder llevar a cabo tareas multiples, ampliando los niveles de atención a situaciones nuevas, sin dejar de responder por las tareas previas.",
+"Los protocolos de recibida de paciente son muy estrictos, revisar en la HC con que previos viene una paciente, horarios de medicamentos, procedimientos según disponobilidades de otras áreas, por lo cual se debe tener en cuenta y estár al pendiente de cada autorización de procedimiento o exámenes de cada paciente, para no represar los estudios de cada uno, al igual que no represar los tiempos de los otros pacientes.\nacordamos tener una comunicación efectiva entre los que atendiamos pacientes y comunicarnos de forma personal cuando se supiera de algun procedimiento, exámen, terapia, etc dfe cualquier paciente, así no fuera los asignados a nosotros para dar mejor respuesta en los tiempos de llevar a cabo estos procedimientos y/o traslados.\nSe logró una mayor rapidez de evacuación de estas solicitudes y un menos tiempo de espera en los traslados de los pacientes.",
+"Aprendimos a priorizar las necesidades de un paciente en riesgo, es decir, aquél que presentaba una urgencia mayor, era asignado más rápido a un examen, o una salda a terapia, dependiendo desu necesidad especifica, y dejarlo por orden de atención subida a la HC, es decir, se priorizó la atención, antes que un turno fuera asignado.\nSe obtuvo una disminiución en la espera de procedimientos a personas que tuvieran una urgencia, sobre aquellas que eran emergencias.",
+"En el  mpomento de dar Salida a los pacientes, o de generar un traslado, a una sala de menor complejidad, por lo general, se dejaba que ésta tarea fuera una de las ultimas en realizarse, pero logramos que se entendiera que un traslado o una salida, era disponibilidad de una cama, para alguien que estab en urgencias y necesitaba entrar a piso, por lo que, ésta tarea tomó la importancia adecuada, para permitir la entrada de un paciente, y no dar demora a las salidas.",
+"Siempre nos encontamos con persona que tienenmucho mayor tiempo y experiencia dentro de las actividades normales, saber escuchar y saber proponer cambios es necasario. Se presenta que por experiencia tienden a minimizar o saltar pasos de ciertos protocolos, por ejemplo dar cierto tiempo entre la aplicación o administración de medicamentos, y se hacia en una solo oportunidad, sin tener en cienta a veces en cuenta los tiempos de espera, logramos que cada medicamento, fuera administrado a horas determinadas y con los tiempo determinados.",
+"Cuando hubo cambio de personal masivo y entraron persona nuevas, se encontaron habilidades especificas en cada uno uno, pero no se podía concatenar los tiempos de respuesta y las tareas, es decir unos iban más rapido  que otros y costaba un poco mantener la cinergia, pero a medida que nos habituabamos a estos procesos de cambio, todo fluyó de la mejor manera."
+],
+[
+"La decisión de emprender junto a un socio en una agencia de diseño naciente, con expectativas de crecimiento profesional y económico, fue en sus inicios una experiencia enriquecedora y un ejercicio valioso de aprendizaje. Sin embargo, tras más de quince años de trabajo, la sociedad se transformó en una constante lucha de poderes y en la búsqueda individual de beneficios, dejando de lado el bienestar colectivo. Esa situación me desmotivó y me llevó a tomar la decisión de disolver la sociedad, saldar todos los compromisos y cerrar en buenos términos la relación empresarial. A pesar de las dificultades, la experiencia me dejó importantes aprendizajes, fortaleció mi capacidad de luchar por los objetivos y reafirmó mi convicción de trabajar con disciplina para alcanzar mis metas.",
+"La decisión de estudiar mi carrera de pregrado en Diseño Gráfico ha estado marcada por la transformación constante de la industria y la incorporación de la inteligencia artificial. Ante este escenario, mi compromiso ha sido mantenerme actualizado, participando en cursos y capacitaciones que me permitan aprovechar al máximo las herramientas tecnológicas. He descubierto que la IA no llega para reemplazar mi trabajo, sino para potenciarlo, brindándome mayor productividad, versatilidad y capacidad de innovación en cada proyecto.",
+"Asumir la Jefatura de mi Grupo Scout significó enfrentar una presión constante derivada de la cantidad de cambios y mejoras que consideré necesarios implementar. Este proceso estuvo marcado por la resistencia de algunos miembros a adaptarse a nuevas formas de trabajo, lo que exigió perseverancia y firmeza en la conducción. A pesar de las dificultades, logré ordenar la gestión del grupo y establecer una dinámica más organizada y coherente, incluso cuando ciertas decisiones no fueron del agrado de todos. El resultado ha sido un equipo más estructurado y con bases sólidas para avanzar en su misión.",
+"La decisión de cambiar de ciudad con el propósito de mejorar nuestras oportunidades de vida, salud y trabajo representó un reto significativo tanto a nivel familiar como personal. Sin embargo, salir de la zona de confort nos abrió nuevas posibilidades y, con el tiempo, los resultados superaron ampliamente nuestras expectativas. Hoy, después de ocho años en Cali, puedo afirmar que fue la mejor elección para todos, pues nos permitió crecer, adaptarnos y construir un futuro más sólido y positivo.",
+"En mi experiencia como jefe de tropa tras la pandemia, tuve que orientar el trabajo hacia un plan estratégico que pusiera en el centro a los jóvenes, buscando conectar con cada uno de ellos, motivarlos y asegurar la permanencia de nuevos integrantes. Este proceso implicó enfrentar el desinterés y la resistencia al cambio de algunos adultos, al mismo tiempo que elevaba el ánimo colectivo hasta consolidar una tropa comprometida y renovada. El resultado fue un avance significativo en el desarrollo de los muchachos: más de 25 especialidades entregadas, proyectos cumplidos y un grupo motivado, con energía positiva y un fuerte vínculo tanto con sus padres como con la comunidad scout.",
+"En la actualidad, mi labor como Jefe de Grupo me exige trabajar con una amplia diversidad de talentos, personalidades y temperamentos. Comprenderlos, acompañarlos y lograr un cambio significativo en su desempeño ha sido un reto complejo, pero no imposible. Para ello, he recurrido a diversas estrategias educativas orientadas a motivar la transformación, predicando con el ejemplo y buscando siempre obtener un esfuerzo adicional de cada uno. Este enfoque me ha permitido encaminar el trabajo del grupo hacia una dinámica de mejora constante, fortaleciendo tanto el compromiso individual como el colectivo.",
+"La experiencia de trabajar dentro del equipo de programa en turismo durante el Jamcam fue un verdadero ejemplo de resiliencia y compromiso. En varios momentos sentimos desaliento, pues las evaluaciones sesgadas hacían ver nuestro trabajo como mal orientado o con fallas que, en realidad, provenían principalmente de la organización y no de nuestra planeación ni del esfuerzo del equipo. Aun así, nuestra determinación fue salir adelante pese a una dirección poco clara, entregando lo mejor de nosotros para alcanzar los objetivos y brindar a los asistentes un programa memorable. El resultado fue un éxito: cada participante reconoció la calidad de la experiencia a través de sus palabras, su agradecimiento y las sonrisas que reflejaban haber vivido una vivencia única e inolvidable."
+],
+[
+"al momento de graduarme de la ing decidi crear mi empresa, la cual no cresio ni me genero los recursos deseados \n\ncomercio de autopartes y mantenimiento de vehiculos yo era desde el de servicios generales hasta el gerente \n\n\naprendi que en la vida no todo es facil y siempre hay  caidas  de las cuales uno se debe levantar   tomar  un nuevo camino",
+"en el momento de una auditoria internacional  \n\nera la persona encargada de verificar que los contratista cumplieran las normas \n\nverificacion de actividades de alto riesgo  como trabajo en espacios confinados, alturas,caliente y con energias peligrosas \n\nel crecimiento personal y conocimiento de normativas internacionales ya que la empresa para la cual trabajaba tenia unos estandares de otrso paises los cuales tambien se deberia cumplir en colombia",
+"En una actividad  de trabajo en alturas el residente de el proyecto nos indica que trabajemos sin puntos  de anclaje ya que eso limita el tiempo de trabajo y el necesita terminar eso rapido.\n\n¿Qué actividades desarrollé?\nAnálisis de Riesgo: Identifiqué que ceder a la petición, saltarme un protocolo de validación generaba un riesgo a los colaboradores o daño patrimonial.\n\n¿Qué resultados valiosos obtuve?\nMitigación del Riesgo: Evité la materialización de un error que podría haber tenido consecuencias legales o éticas para el usuario y para mí.",
+"en un viaje  el cual los horarios  no cuadraron con los vuelos programados por tener muchas personas\n\nera quien estaba pendiente de los desplazamientos \n\ndespertar a las personas \n\nque algunas personas perdieran los vuelos por  no asegurar  que si se despertaran \nesto me dejo un gran aprendisaje",
+"en el momento que la region entendio que para los eventos grandes debemos contar con una ambulancia y vehiculos de trasporte para pacientes \n\nla tarea fue  concientisar la necesida delos vehiculos \n\nactividades que desarrolle: evaluacion de riesgo,valoracion de pacientes.\n\nresultados positivos: dar a conocer las ventajas de tener una tripulacion y personal capacitado en los eventos.",
+"campamento de CANARE  \n\nsituacion: personal externo a la asociacion con  protocolos de traslado de paciente  distintos.\n\ncomo se logro el resultado: con comunicacion acertiva\n\nresultado: engranar los protocolos.",
+"en  una parada de una industria  en la cual no logramos terminar la actividad a tiempo debido a la complejidad de la misma\n\ncordinar la seguridad y salud  de los trabajadores \n\nvelar por las buenos condiciones de los trabajadores \n\nsaber que el tiempo  no se debe planificar  precisos"
+],
+[
+"Estando en mi trabajo actual, hacia 2024 tomé la decisión de implementar un sistema de gestión del desempeño para todos los miembros del equipo. Era una apuesta importante porque antes la agencia no tenía ese proceso. \n\nRecorrí el camino de construir desde 0 empezando por diseñar el proceso, definir los formatos de herramientas de medición y organicé el lanzamiento con la convicción de que iba a cambiar la manera en la que se hacen las cosas y se toman decisiones en la empresa. \n\nPasados unos meses y ya en 2025, haciendo el seguimiento al sistema encontré que en realidad la propuesta no estaba funcionado y estaba llegando a un alcance del 40% de empleados evaluados y presentaban planes de acción concretos. El proceso estaba, el sistema estaba, pero no estaba dando los resultados a los que queríamos llegar que al final era impactar al 100% de los equipos.\n\nDespués de indagar a fondo con el equipo de lideres para ver sus perspectivas encontré que el problema era que la herramienta era demasiado completa y los lideres no estaban entendiendo del todo el proceso al momento de ejecutar. Tenía la opción de insistir e insistir hasta que lo hicieran o pensar en una solución enfocada en el usuario y las personas que fuera simple. Propuse a gerencia avanzar sobre lo construido, pero definitivamente escuchar a los lideres y propuse dos ideas concretas: \n\n1. Simplificar el sistema y formatos para que el proceso sea simple e intuitivo \n2. Implementar una herramienta chat bot IA que apoye a los lideres y los acompañe en todo el proceso, dudas que tengan, dificultades al momento de generar planes de mejora. \n\nA hoy este proceso, funciona de manera fluida al punto de que ya puedo presentar dashboards a gerencia con la data que se recolecta por medio de la herramienta y se usa como base para tomar decisiones gerenciales respecto a la gestión de las personas. Hoy contamos con data del 100% del equipo, con sus planes de acción individuales y objetivos de desarrollo personal.",
+"Toda mi trayectoria profesional en RRHH había sido en agencias de marketing y publicidad, es un mundo que conozco bien, con su propio ritmo, su cultura y sus particularidades. Cuando llegué a DIGIX Health, una empresa del sector salud digital, me di cuenta rápido de que, aunque mis competencias técnicas en gestión humana seguían siendo válidas, el contexto era completamente diferente y mi experiencia previa no alcanzaba para todo lo que el cargo exigía.\n\nEl sector salud tiene una lógica distinta, una cultura organizacional diferente y unas dinámicas de equipo que yo no había gestionado antes. A eso se sumaba que los equipos eran 100% remotos, distribuidos en varios países de Latinoamérica, con personas de múltiples culturas y generaciones. Era muchas cosas nuevas al mismo tiempo.\n\nMi tarea era diseñar e implementar la estrategia integral de RRHH de la organización, sin poder apoyarme en el \"siempre lo he hecho así.\" Tuve que aprender sobre nómina en diferentes países de LATAM, bienestar en teletrabajo, herramientas tecnológicas de HR para contextos remotos, y cómo gestionar equipos multiculturales de manera efectiva. \n\nTiendo a ser muy curiosa e investigativa con los temas. Me concentré en actualizarme, certificarme en ciertos temas y en trabajar en mí misma cual podía ser la metodología que podría implementar en mi día a día para cumplir con todo lo que la agencia necesitaba realmente del área. \n\nTrabajé en investigación y diagnóstico profundo, organicé mi trabajo bajo OKRs, dashboards, comités de rendición de cuentas e le apunté a probar soluciones que nunca había usado antes. \n\nLos resultados al cierre del 2025 fueron satisfacción en 8,6 sobre 10, rotación reducida del 44% al 23% y ejecución presupuestal con ahorro. Lo que más valoro de mi tiempo es DIGIX es lo que me ha aportado a nivel personal: confirmar que cuando uno se permite aprender desde la humildad de aceptar que \"uno no se las sabe todas\", sin aferrarse a lo que ya sabe, puede generar un impacto mucho mayor que si se hubiera quedado ejecutando solo con lo que ya me sentía comoda.",
+"En 2013 fui al JamCam Interamericano en Bogotá como parte del equipo de servicio. A dos semanas del evento nos dimos cuenta de que las cosas no estaban como se había planeado: no había sede confirmada, se tenían varios asuntos logísticos sin resolver y la ASC estaba en medio de una crisis institucional. El ambiente general en la oficina nacional era de caos, se sentía en el aire esa sensación de que el evento iba a salir muy mal.\n\nEn medio de todo eso que estaba pasando, todas las manos eran bienvenidas y surge que me piden que apoye asumiendo el liderazgo del Stand de Mensajeros de la Paz. Esto era un compromiso que ASC había adquirido con la Región Interamericana, con speakers asignados directamente por la Organización Mundial del Movimiento Scout.\n\nEsto era importante porque la ASC se había comprometido con ejecutar ciertas cosas con un presupuesto asignado por la mundial y realmente la reputación de la ASC en temas de donaciones o apoyos económicos se vería afectado o quedaríamos muy mal parados si eso no salía bien. \n\nLa presión no vino de una persona diciéndome \"dejemos esto así\", era la presión del caos de ver todo lo que faltaba y sentir que era casi imposible. Para mi, el compromiso no es algo que se negocia cuando las condiciones se ponen difíciles, al contrario, es justo ahí donde más importa.\n\nEl Stand funcionó muy bien y con normalidad durante todo el evento. Los speakers internacionales tuvieron todo lo que necesitaban y Colombia cumplió su compromiso con la Región, salió tan bien que fue el primer paso para que empezara a moverse en Colombia la iniciativa MOP. \n\nPara mí fue una gran experiencia porque me permitió enfrentarme a mi miedo al fracaso y los miedos de los demás. Me enfoqué en lo que sí podía controlar: hice un levantamiento rápido de todo lo que se necesitaba, organicé la logística desde cero, coordiné la llegada y atención de los invitados internacionales y apoyé otras tareas del campamento en paralelo.",
+"Estábamos en un campamento de Scouts Marinos entre el 816 y la Armada, cuando la presidenta del Consejo Scout del grupo comenzó a dar indicaciones sobre el programa que yo lideraba. En la mitad del campamento, con el apuro de programa y sin tiempo para hablarlo en privado entre todos, decidí ponerle el límite, me pareció lo correcto. Lo hice de la manera más asertiva que pude, pero eso generó una molestia que terminó detonando más adelante en las reuniones de grupo.\n\nAhí me di cuenta de que lo que parecía simple era más complejo: la tensión no quedó entre ella y yo sino que empezó a afectar a todo el equipo de jefatura. El problema de fondo era que no había claridad colectiva sobre cómo trabajar juntos.\n\nGestioné la situación de manera privada con ella, y luego en conjunto con el jefe de Grupo propuse una sesión de integración con toda la jefatura apoyada por dos dirigentes que eran terapeutas. Abrimos espacios para hablar de lo que funcionaba y lo que no, cómo le gusta trabajar a cada quien, y construimos un marco de convivencia basado en los Cuatro Acuerdos.\n\nLa relación volvió a su normalidad y como equipo quedamos con rituales para resolver diferencias. Aprendí que, aunque creemos tener la razón o creemos que estamos tomando decisiones correctas, estas posturas pueden hacer que las cosas se vuelvan complejas y que realmente el liderazgo no radica en tener 100% la razón si no en poder gestionar las diferencias del equipo.",
+"Esto hace parte de mi día a día en el trabajo. Soy dueña, responsable y gestora de todo el plan estratégico del área de HR. He aprendido con el tiempo que justo en áreas como las de recursos humanos, el lograr comprometer a todos con el plan trazado es vital para su éxito.\n\nLo que vengo haciendo este 2026 desde el diseño del plan para este año empezó con: \n- Diagnostico critico de las necesidades de las personas en la empresa\n- Diseño de una estrategia integral que mediara entre los objetivos de la empresa y la satisfacción integral del equipo. \n- Este plan ha sido presentado a socios, gerencia, lideres y equipo global. \n-  Organización de este plan en objetivos, resultados clave, actividades e iniciativas\n- Seguimiento y rendición de cuentas. \n\nEn este momento ya se ven los primeros resultados en las encuestas de satisfacción del equipo. Creo que justamente ser abierta con el diagnóstico y el plan ha permitido que el equipo tenga claro lo que se está haciendo.",
+"La situación más reciente fue este año cuando incorporamos un Director de Tecnología argentino que generó tensión inmediata con las ejecutivas de cuenta colombianas. Él era muy directo y concreto y ellas estaban acostumbradas a un estilo más cálido. Empecé a recibir varias quejas. Ninguno estaba equivocado. El problema era que no se conocían como personas, solo como estilos de trabajo que chocaban. Tocaba darle atención porque se estaban generando además problemas con cliente por falta de comunicación. \n\nDecidí no abordarlo como un conflicto sino como un problema de conocimiento mutuo. Organicé encuentros sin agenda de trabajo, espacios para que se conocieran, entendieran de dónde venía cada quién y cómo prefería relacionarse.\n\nLa tensión se fue resolviendo sin renuncias ni problemas más graves. El resultado más valioso fue confirmar algo que aplico siempre: en equipos diversos, antes de alinear procesos hay que alinear personas. Suena muy hippie pero trato de forjar mis relaciones laborales y personales partiendo de la premisa que todas las personas y las opiniones son valiosas.  Y de la diversidad se alimenta la creatividad. \n\nA hoy estas personas están pudiendo trabajar con normalidad",
+"Bueno esto conecta con mi anécdota del sistema de seguimiento de desempeño que tenía en la empresa. No teníamos visibilidad sobre el desempeño, potencial y necesidades del personal. \n\nOrganicé un sistema que tuvo mejoras pero que se basaba justamente en evaluar match cultura, match con el rol y posibles acciones de desarrollo de cada persona. \ntomando como base toda esa información hoy ya tenemos diseñado plan anual de formación y desarrollo. Un dashboard de status actual de todo el mundo y un esquema de plan carrera que antes no existía."
+]
+];
+
+// ══════════════════════════════════════════════════════════
+// APP STATE
+// ══════════════════════════════════════════════════════════
+let evaluadorNombre = "";
+let scores = {}; // scores[candIdx][compIdx][critIdx] = 0|1|2|null
+let currentScreen = "welcome"; // welcome | cand-0..5 | final
+
+function initScores() {
+  CANDIDATOS.forEach((_, ci) => {
+    scores[ci] = {};
+    COMPETENCIAS.forEach((_, coi) => {
+      scores[ci][coi] = {};
+      CRITERIOS.forEach((_, cri) => { scores[ci][coi][cri] = null; });
+    });
+  });
+}
+
+function getEvalName() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("evaluador") || "";
+}
+
+function compTotal(ci, coi) {
+  let sum = 0, complete = true;
+  CRITERIOS.forEach((_, cri) => {
+    if (scores[ci][coi][cri] === null) complete = false;
+    else sum += scores[ci][coi][cri];
+  });
+  return { sum, complete };
+}
+
+function candComplete(ci) {
+  return COMPETENCIAS.every((_, coi) => compTotal(ci, coi).complete);
+}
+
+function totalProgress() {
+  let done = 0, total = CANDIDATOS.length * COMPETENCIAS.length * CRITERIOS.length;
+  Object.values(scores).forEach(c => Object.values(c).forEach(co => Object.values(co).forEach(v => { if(v !== null) done++; })));
+  return { done, total, pct: Math.round(done/total*100) };
+}
+
+function promSimple(ci) {
+  let sum = 0, n = 0;
+  COMPETENCIAS.forEach((_, coi) => { const t = compTotal(ci, coi); if(t.complete) { sum += t.sum; n++; } });
+  return n === 7 ? (sum/7) : null;
+}
+
+function promAjustado(ci) {
+  const grados = CARGOS[CANDIDATOS[ci].cargo].grados;
+  let sumPG = 0, sumG = 0, ok = true;
+  COMPETENCIAS.forEach((_, coi) => { const t = compTotal(ci, coi); if(!t.complete) ok=false; else { sumPG += t.sum * grados[coi]; sumG += grados[coi]; } });
+  return ok ? (sumPG / sumG) : null;
+}
+
+// ══════════════════════════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════════════════════════
+function updateProgress() {
+  const p = totalProgress();
+  document.getElementById("progressBar").style.width = p.pct + "%";
+  document.getElementById("progressText").textContent = `${p.done} de ${p.total} criterios evaluados (${p.pct}%)`;
+}
+
+function updateNav() {
+  const nav = document.getElementById("navBar");
+  let html = `<button class="nav-btn ${currentScreen==='welcome'?'active':''}" onclick="showScreen('welcome')">Inicio</button>`;
+  CANDIDATOS.forEach((c, i) => {
+    const done = candComplete(i);
+    const cls = currentScreen===`cand-${i}` ? 'active' : (done ? 'done' : '');
+    html += `<button class="nav-btn ${cls}" onclick="showScreen('cand-${i}')">${c.nombre.split(' ')[0]}</button>`;
+  });
+  const allDone = CANDIDATOS.every((_, i) => candComplete(i));
+  html += `<button class="nav-btn ${currentScreen==='final'?'active':''}" onclick="showScreen('final')" ${allDone?'':'disabled'} style="${allDone?'':'opacity:0.4;cursor:not-allowed'}">Enviar</button>`;
+  nav.innerHTML = html;
+}
+
+function showScreen(screen) {
+  currentScreen = screen;
+  updateNav();
+  updateProgress();
+  const mc = document.getElementById("mainContent");
+  if (screen === "welcome") mc.innerHTML = renderWelcome();
+  else if (screen === "final") mc.innerHTML = renderFinal();
+  else if (screen.startsWith("cand-")) mc.innerHTML = renderCandidate(parseInt(screen.split("-")[1]));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderWelcome() {
+  return `
+  <div class="welcome-card">
+    <div class="emoji-big">⚜️</div>
+    <h2>Bienvenido, Evaluador</h2>
+    <p class="subtitle">Evaluación por Competencias STAR — Comisionados Regionales ASC 2026</p>
+    <div class="steps-grid">
+      <div class="step-card"><div class="step-num">1</div><h4>Lea la respuesta</h4><p>Cada candidato respondió 7 preguntas, una por competencia. Lea cada respuesta completa.</p></div>
+      <div class="step-card"><div class="step-num">2</div><h4>Califique 0, 1 o 2</h4><p>Para cada criterio, presione el botón que corresponda según la escala.</p></div>
+      <div class="step-card"><div class="step-num">3</div><h4>Avance al siguiente</h4><p>Evalúe los 6 candidatos. Los totales se calculan automáticamente.</p></div>
+      <div class="step-card"><div class="step-num">4</div><h4>Envíe sus resultados</h4><p>Al terminar, presione "Enviar" y sus datos llegarán automáticamente.</p></div>
+    </div>
+    <div class="scale-preview">
+      <div class="scale-item" style="background:var(--red-soft)"><div class="num" style="color:var(--red)">0</div><div class="label" style="color:var(--red)">No se evidencia</div></div>
+      <div class="scale-item" style="background:var(--dorado-soft)"><div class="num" style="color:var(--dorado-dark)">1</div><div class="label" style="color:var(--dorado-dark)">Parcial</div></div>
+      <div class="scale-item" style="background:var(--green-soft)"><div class="num" style="color:var(--green)">2</div><div class="label" style="color:var(--green)">Completo</div></div>
+    </div>
+    <button class="btn-primary" onclick="showScreen('cand-0')">Comenzar evaluación →</button>
+  </div>`;
+}
+
+function renderCandidate(ci) {
+  const c = CANDIDATOS[ci];
+  const cargo = CARGOS[c.cargo];
+  const grados = cargo.grados;
+  const resp = RESPUESTAS[ci] || [];
+  const doneCand = candComplete(ci);
+
+  let html = `
+  <div class="cand-header">
+    <h2>${c.nombre}</h2>
+    <div class="cargo">Cargo: ${c.cargo} — ${cargo.nombre}</div>
+    <div class="cand-progress">${doneCand ? '✓ Evaluación completa' : 'En progreso...'}</div>
+  </div>`;
+
+  COMPETENCIAS.forEach((comp, coi) => {
+    const t = compTotal(ci, coi);
+    const respText = resp[coi] || "(Sin respuesta)";
+
+    html += `
+    <div class="comp-block" id="comp-${ci}-${coi}">
+      <div class="comp-header">
+        <h3>Competencia ${coi+1} de 7: ${comp}</h3>
+        <div class="comp-meta">
+          <span>${QUE_BUSCAMOS[coi]}</span>
+          <span class="grado">Grado Manual: ${grados[coi]} de 4</span>
+        </div>
+      </div>
+      <div class="comp-question">
+        <div class="label">Pregunta formulada</div>
+        <p>${PREGUNTAS[coi]}</p>
+      </div>
+      <div class="comp-response" id="resp-${ci}-${coi}">
+        <div class="label">Respuesta del candidato</div>
+        <p>${respText}</p>
+      </div>
+      <div class="criteria-list">`;
+
+    CRITERIOS.forEach((crit, cri) => {
+      const val = scores[ci][coi][cri];
+      html += `
+        <div class="criteria-item">
+          <div class="criteria-info">
+            <div class="criteria-name"><span class="criteria-type ${crit.tipo.toLowerCase()}">${crit.tipo}</span>${crit.nombre}</div>
+            <div class="criteria-help">${crit.ayuda}</div>
+          </div>
+          <div class="score-btns">
+            <button class="score-btn ${val===0?'selected':''}" data-val="0" onclick="setScore(${ci},${coi},${cri},0)">0</button>
+            <button class="score-btn ${val===1?'selected':''}" data-val="1" onclick="setScore(${ci},${coi},${cri},1)">1</button>
+            <button class="score-btn ${val===2?'selected':''}" data-val="2" onclick="setScore(${ci},${coi},${cri},2)">2</button>
+          </div>
+        </div>`;
+    });
+
+    html += `
+      </div>
+      <div class="comp-total">
+        <div><span class="total-label">Total ${comp}</span></div>
+        <div><span class="total-value" id="total-${ci}-${coi}">${t.complete ? t.sum : '—'}</span><span class="total-max"> / 14</span></div>
+      </div>
+    </div>`;
+  });
+
+  // Summary
+  const ps = promSimple(ci);
+  const pa = promAjustado(ci);
+  html += `
+  <div class="summary-card">
+    <div class="summary-header"><h3>Resumen — ${c.nombre}</h3></div>`;
+  COMPETENCIAS.forEach((comp, coi) => {
+    const t = compTotal(ci, coi);
+    html += `
+    <div class="summary-row">
+      <div class="comp-name">${comp}</div>
+      <div class="comp-grado">Grado ${grados[coi]}</div>
+      <div class="comp-score">${t.complete ? t.sum : '—'}</div>
+    </div>`;
+  });
+  html += `
+    <div class="summary-totals">
+      <div class="summary-total-row"><span class="label">Promedio Simple /14</span><span class="value">${ps !== null ? ps.toFixed(2) : '—'}</span></div>
+      <div class="summary-total-row adjusted"><span class="label">Promedio Ajustado /14</span><span class="value">${pa !== null ? pa.toFixed(2) : '—'}</span></div>
+    </div>
+  </div>`;
+
+  // Nav buttons
+  html += `<div class="nav-buttons">`;
+  if (ci > 0) html += `<button class="btn-secondary" onclick="showScreen('cand-${ci-1}')">← ${CANDIDATOS[ci-1].nombre}</button>`;
+  else html += `<div></div>`;
+  if (ci < CANDIDATOS.length - 1) html += `<button class="btn-primary" onclick="showScreen('cand-${ci+1}')">${CANDIDATOS[ci+1].nombre} →</button>`;
+  else {
+    const allDone = CANDIDATOS.every((_, i) => candComplete(i));
+    html += `<button class="btn-primary" onclick="showScreen('final')" ${allDone?'':'disabled'} style="${allDone?'':'opacity:0.5'}">Finalizar y enviar →</button>`;
+  }
+  html += `</div>`;
+
+  return html;
+}
+
+function renderFinal() {
+  const allDone = CANDIDATOS.every((_, i) => candComplete(i));
+  if (!allDone) {
+    let missing = [];
+    CANDIDATOS.forEach((c, i) => { if (!candComplete(i)) missing.push(c.nombre); });
+    return `<div class="final-card"><h2 style="color:var(--dorado-dark)">Evaluación incompleta</h2><p style="margin-top:12px">Faltan candidatos por evaluar: <strong>${missing.join(", ")}</strong></p><button class="btn-secondary" onclick="showScreen('cand-0')" style="margin-top:20px">← Volver a evaluar</button></div>`;
+  }
+
+  let tableHTML = '<table style="width:100%;border-collapse:collapse;margin:20px 0;text-align:center">';
+  tableHTML += '<tr style="background:var(--morado);color:white"><th style="padding:8px;text-align:left">Candidato</th><th style="padding:8px">Simple</th><th style="padding:8px">Ajustado</th></tr>';
+  CANDIDATOS.forEach((c, i) => {
+    const ps = promSimple(i), pa = promAjustado(i);
+    tableHTML += `<tr style="border-bottom:1px solid var(--gray-border)"><td style="padding:8px;text-align:left;font-weight:600">${c.nombre}</td><td style="padding:8px;font-weight:700;color:var(--morado)">${ps?ps.toFixed(2):'—'}</td><td style="padding:8px;font-weight:700;color:var(--dorado-dark)">${pa?pa.toFixed(2):'—'}</td></tr>`;
+  });
+  tableHTML += '</table>';
+
+  return `
+  <div class="final-card">
+    <div class="check-big">✅</div>
+    <h2>Evaluación completa</h2>
+    <p style="color:var(--gray);margin-top:8px">Ha evaluado los 6 candidatos. Revise el resumen y envíe sus resultados.</p>
+    ${tableHTML}
+    <button class="btn-send" id="btnSend" onclick="enviarResultados()">📤 Enviar resultados</button>
+    <div class="status-msg" id="statusMsg"></div>
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════
+// INTERACTIONS
+// ══════════════════════════════════════════════════════════
+function setScore(ci, coi, cri, val) {
+  scores[ci][coi][cri] = val;
+  // Update buttons visually
+  const block = document.getElementById(`comp-${ci}-${coi}`);
+  if (block) {
+    const items = block.querySelectorAll('.criteria-item');
+    const btns = items[cri].querySelectorAll('.score-btn');
+    btns.forEach(b => b.classList.remove('selected'));
+    btns.forEach(b => { if (parseInt(b.dataset.val) === val) b.classList.add('selected'); });
+    // Update total
+    const t = compTotal(ci, coi);
+    const totalEl = document.getElementById(`total-${ci}-${coi}`);
+    if (totalEl) totalEl.textContent = t.complete ? t.sum : '—';
+  }
+  // Update summary if visible
+  const ps = promSimple(ci), pa = promAjustado(ci);
+  updateNav();
+  updateProgress();
+}
+
+function buildPayload() {
+  const rows = [];
+  CANDIDATOS.forEach((c, ci) => {
+    COMPETENCIAS.forEach((comp, coi) => {
+      const critScores = [];
+      CRITERIOS.forEach((_, cri) => critScores.push(scores[ci][coi][cri]));
+      const total = critScores.reduce((a,b) => a+b, 0);
+      rows.push({
+        evaluador: evaluadorNombre,
+        candidato: c.nombre,
+        cargo: c.cargo,
+        competencia: comp,
+        comp_idx: coi + 1,
+        grado_manual: CARGOS[c.cargo].grados[coi],
+        s: critScores[0], t: critScores[1], a: critScores[2], r: critScores[3],
+        relevancia: critScores[4], dominio: critScores[5], profundidad: critScores[6],
+        total_14: total,
+        timestamp: new Date().toISOString()
+      });
+    });
+  });
+  return rows;
+}
+
+async function enviarResultados() {
+  const btn = document.getElementById("btnSend");
+  const msg = document.getElementById("statusMsg");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Enviando...';
+  msg.className = "status-msg"; msg.style.display = "none";
+
+  const payload = buildPayload();
+
+  // Try Google Sheets endpoint
+  const SHEETS_URL = window.GOOGLE_SHEETS_URL || "";
+  if (SHEETS_URL) {
+    try {
+      await fetch(SHEETS_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ data: payload })
+      });
+      msg.className = "status-msg success";
+      msg.innerHTML = "✅ <strong>Resultados enviados correctamente.</strong> Puede cerrar esta página. ¡Gracias por su evaluación!";
+      msg.style.display = "block";
+      btn.innerHTML = "✓ Enviado";
+      return;
+    } catch(e) {
+      console.error("Error enviando a Sheets:", e);
+    }
+  }
+
+  // Fallback: download JSON
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `evaluacion_${evaluadorNombre.replace(/\s/g,"_")}_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  msg.className = "status-msg success";
+  msg.innerHTML = "📥 <strong>Archivo descargado.</strong> Envíelo al coordinador del proceso. ¡Gracias!";
+  msg.style.display = "block";
+  btn.innerHTML = "✓ Descargado";
+}
+
+// ══════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════
+function init() {
+  evaluadorNombre = getEvalName();
+  document.getElementById("evalName").textContent = evaluadorNombre ? `Evaluador: ${evaluadorNombre}` : "";
+
+  if (!evaluadorNombre) {
+    const nombre = prompt("Por favor ingrese su nombre completo:");
+    if (nombre) {
+      evaluadorNombre = nombre.trim();
+      document.getElementById("evalName").textContent = `Evaluador: ${evaluadorNombre}`;
+      history.replaceState(null, "", `?evaluador=${encodeURIComponent(evaluadorNombre)}`);
+    }
+  }
+
+  initScores();
+  showScreen("welcome");
+}
+
+// Google Sheets URL — set by config
+window.GOOGLE_SHEETS_URL = "https://script.google.com/macros/s/AKfycbxnrvDEsvRoMqAVJMaNwEWjvy6U0F4_tVOqRc7dVFWFYlKgCfjK4rDXOMbdF5NDWBRR/exec"; // Se configura después
+
+init();
+</script>
+</body>
+</html>
